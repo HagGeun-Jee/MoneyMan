@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Plus, Trash2, Search, Filter, Calendar, X, AlertTriangle, Image as ImageIcon, Edit2 } from 'lucide-react';
+import { Plus, Trash2, Search, Filter, Calendar, X, AlertTriangle, Image as ImageIcon, Edit2, Printer } from 'lucide-react';
 import { supabase } from '../supabaseClient';
 
 function TransactionList({ refreshTrigger, onDataChange }) {
@@ -236,13 +236,18 @@ function TransactionList({ refreshTrigger, onDataChange }) {
           <h2 style={{ fontSize: '1.8rem', fontWeight: 700 }}>입출금 내역</h2>
           <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginTop: '4px' }}>통장의 모든 입금과 출금 세부 내역을 기록하고 조회합니다.</p>
         </div>
-        <button onClick={() => { setEditingTransaction(null); setFormData({ type: 'OUT', category: '청소비', amount: '', date: new Date().toISOString().slice(0, 10), description: '' }); setReceiptFile(null); setShowAddForm(true); }} className="btn-primary">
-          <Plus size={18} /> 거래 등록
-        </button>
+        <div className="no-print" style={{ display: 'flex', gap: '8px' }}>
+          <button onClick={() => window.print()} className="btn-secondary">
+            <Printer size={16} /> PDF 출력 (A4)
+          </button>
+          <button onClick={() => { setEditingTransaction(null); setFormData({ type: 'OUT', category: '청소비', amount: '', date: new Date().toISOString().slice(0, 10), description: '' }); setReceiptFile(null); setShowAddForm(true); }} className="btn-primary">
+            <Plus size={18} /> 거래 등록
+          </button>
+        </div>
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="glass-panel" style={{ padding: '20px' }}>
+      <div className="glass-panel no-print" style={{ padding: '20px' }}>
         <form onSubmit={handleSearchSubmit} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '15px', alignItems: 'end' }}>
           <div>
             <label style={{ fontSize: '0.8rem', color: 'var(--text-muted)', display: 'block', marginBottom: '8px' }}>거래 구분</label>
@@ -310,7 +315,7 @@ function TransactionList({ refreshTrigger, onDataChange }) {
                   <th>적요/비고</th>
                   <th style={{ textAlign: 'center', width: '80px' }}>영수증</th>
                   <th style={{ textAlign: 'right' }}>금액</th>
-                  <th style={{ textAlign: 'center', width: '80px' }}>관리</th>
+                  <th className="no-print" style={{ textAlign: 'center', width: '80px' }}>관리</th>
                 </tr>
               </thead>
               <tbody>
@@ -344,7 +349,7 @@ function TransactionList({ refreshTrigger, onDataChange }) {
                     <td data-label="금액" style={{ textAlign: 'right', fontWeight: 600, color: tx.type === 'IN' ? '#059669' : '#DC2626' }}>
                       {tx.type === 'IN' ? '+' : '-'}{formatKRW(tx.amount).replace('₩', '')}원
                     </td>
-                    <td data-label="관리" style={{ textAlign: 'center', display: 'flex', gap: '8px', justifyContent: 'center' }}>
+                    <td className="no-print" data-label="관리" style={{ textAlign: 'center', display: 'flex', gap: '8px', justifyContent: 'center' }}>
                       <button 
                         onClick={() => startEditTransaction(tx)}
                         className="btn-secondary" 

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend } from 'recharts';
-import { Wallet, TrendingUp, TrendingDown, ArrowUpRight, ArrowDownRight, RefreshCw, Image as ImageIcon, X, Calendar } from 'lucide-react';
+import { Wallet, TrendingUp, TrendingDown, ArrowUpRight, ArrowDownRight, RefreshCw, Image as ImageIcon, X, Calendar, Printer } from 'lucide-react';
 import { supabase } from '../supabaseClient';
 
 const COLORS = ['#6366F1', '#34D399', '#EF4444', '#F59E0B', '#A78BFA', '#EC4899'];
@@ -172,9 +172,14 @@ function Dashboard({ refreshTrigger, onDataChange }) {
           </div>
           <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginTop: '6px' }}>빌라 관리비 계좌 현황을 실시간으로 확인합니다.</p>
         </div>
-        <button onClick={() => { fetchDashboardData(); onDataChange(); }} className="btn-secondary">
-          <RefreshCw size={16} /> 새로고침
-        </button>
+        <div className="no-print" style={{ display: 'flex', gap: '8px' }}>
+          <button onClick={() => window.print()} className="btn-secondary">
+            <Printer size={16} /> PDF 출력 (A4)
+          </button>
+          <button onClick={() => { fetchDashboardData(); onDataChange(); }} className="btn-secondary">
+            <RefreshCw size={16} /> 새로고침
+          </button>
+        </div>
       </div>
 
       {/* Quick Stats Cards */}
