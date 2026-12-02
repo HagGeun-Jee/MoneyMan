@@ -225,6 +225,9 @@ function TransactionList({ refreshTrigger, onDataChange }) {
     return new Intl.NumberFormat('ko-KR', { style: 'currency', currency: 'KRW' }).format(value);
   };
 
+  const totalIn = transactions.filter(t => t.type === 'IN').reduce((s, t) => s + Number(t.amount), 0);
+  const totalOut = transactions.filter(t => t.type === 'OUT').reduce((s, t) => s + Number(t.amount), 0);
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '30px' }}>
       {/* Header */}
@@ -277,6 +280,20 @@ function TransactionList({ refreshTrigger, onDataChange }) {
           </div>
         </form>
       </div>
+
+      {/* 입금/출금 합계 */}
+      {!loading && (
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '15px' }}>
+          <div className="glass-panel" style={{ padding: '16px 20px' }}>
+            <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: '6px' }}>입금 합계</div>
+            <div style={{ fontSize: '1.3rem', fontWeight: 700, color: '#059669' }}>+{formatKRW(totalIn).replace('₩', '')}원</div>
+          </div>
+          <div className="glass-panel" style={{ padding: '16px 20px' }}>
+            <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: '6px' }}>출금 합계</div>
+            <div style={{ fontSize: '1.3rem', fontWeight: 700, color: '#DC2626' }}>-{formatKRW(totalOut).replace('₩', '')}원</div>
+          </div>
+        </div>
+      )}
 
       {/* Transaction List Table */}
       <div className="glass-panel" style={{ padding: '24px' }}>
