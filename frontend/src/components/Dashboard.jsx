@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { flushSync } from 'react-dom';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend } from 'recharts';
 import { Wallet, TrendingUp, TrendingDown, ArrowUpRight, ArrowDownRight, RefreshCw, Image as ImageIcon, X, Calendar, Printer } from 'lucide-react';
 import { supabase } from '../supabaseClient';
@@ -11,6 +12,29 @@ function Dashboard({ refreshTrigger, onDataChange }) {
   const [error, setError] = useState(null);
   const [viewingReceiptUrl, setViewingReceiptUrl] = useState(null); // 영수증 보기 모달 상태 추가
   const [selectedYear, setSelectedYear] = useState(new Date().getFullYear()); // 조회 연도 선택 상태
+  const [isPrinting, setIsPrinting] = useState(false);
+
+  useEffect(() => {
+    const onBeforePrint = () => {
+      flushSync(() => setIsPrinting(true));
+    };
+    const onAfterPrint = () => {
+      setIsPrinting(false);
+    };
+    window.addEventListener('beforeprint', onBeforePrint);
+    window.addEventListener('afterprint', onAfterPrint);
+    return () => {
+      window.removeEventListener('beforeprint', onBeforePrint);
+      window.removeEventListener('afterprint', onAfterPrint);
+    };
+  }, []);
+
+  const handlePrint = () => {
+    setIsPrinting(true);
+    setTimeout(() => {
+      window.print();
+    }, 150);
+  };
 
   const getTodayString = () => {
     const today = new Date();
@@ -150,8 +174,20 @@ function Dashboard({ refreshTrigger, onDataChange }) {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '30px' }}>
-      {/* Header */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '15px' }}>
+      {/* Print Only Report Header */}
+      <div className="print-only-flex print-report-header">
+        <div>
+          <div className="print-report-subtitle">MoneyMan · 빌라 관리비 관리</div>
+          <h2 className="print-report-title">월간 관리비 현황 대시보드</h2>
+        </div>
+        <div className="print-report-meta">
+          <div><strong>출력 기준일:</strong> {getTodayString()}</div>
+          <div><strong>추이 기준연도:</strong> {selectedYear}년</div>
+        </div>
+      </div>
+
+      {/* Screen Header */}
+      <div className="no-print" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '15px' }}>
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
             <h2 style={{ fontSize: '1.8rem', fontWeight: 700, margin: 0 }}>대시보드</h2>
@@ -173,7 +209,7 @@ function Dashboard({ refreshTrigger, onDataChange }) {
           <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginTop: '6px' }}>빌라 관리비 계좌 현황을 실시간으로 확인합니다.</p>
         </div>
         <div className="no-print" style={{ display: 'flex', gap: '8px' }}>
-          <button onClick={() => window.print()} className="btn-secondary">
+          <button onClick={handlePrint} className="btn-secondary">
             <Printer size={16} /> PDF 출력 (A4)
           </button>
           <button onClick={() => { fetchDashboardData(); onDataChange(); }} className="btn-secondary">
@@ -183,11 +219,11 @@ function Dashboard({ refreshTrigger, onDataChange }) {
       </div>
 
       {/* Quick Stats Cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '20px' }}>
+      <div className="dashboard-stats-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '20px' }}>
         {/* Balance Card */}
-        <div className="glass-panel" style={{ padding: '24px', display: 'flex', alignItems: 'center', gap: '20px', position: 'relative', overflow: 'hidden' }}>
-          <div style={{ position: 'absolute', top: '-10px', right: '-10px', width: '80px', height: '80px', background: 'radial-gradient(circle, var(--color-primary-glow) 0%, transparent 70%)' }}></div>
-          <div style={{ background: 'rgba(79, 70, 229, 0.1)', padding: '16px', borderRadius: '12px', color: 'var(--color-primary)' }}>
+        <div className="glass-panel print-stat-card" style={{ padding: '24px', display: 'flex', alignItems: 'center', gap: '20px', position: 'relative', overflow: 'hidden' }}>
+          <div className="no-print" style={{ position: 'absolute', top: '-10px', right: '-10px', width: '80px', height: '80px', background: 'radial-gradient(circle, var(--color-primary-glow) 0%, transparent 70%)' }}></div>
+          <div className="print-stat-icon" style={{ background: 'rgba(79, 70, 229, 0.1)', padding: '16px', borderRadius: '12px', color: 'var(--color-primary)' }}>
             <Wallet size={28} />
           </div>
           <div>
@@ -197,9 +233,9 @@ function Dashboard({ refreshTrigger, onDataChange }) {
         </div>
 
         {/* Income Card */}
-        <div className="glass-panel" style={{ padding: '24px', display: 'flex', alignItems: 'center', gap: '20px', position: 'relative', overflow: 'hidden' }}>
-          <div style={{ position: 'absolute', top: '-10px', right: '-10px', width: '80px', height: '80px', background: 'radial-gradient(circle, var(--color-success-glow) 0%, transparent 70%)' }}></div>
-          <div style={{ background: 'rgba(5, 150, 105, 0.1)', padding: '16px', borderRadius: '12px', color: 'var(--color-success)' }}>
+        <div className="glass-panel print-stat-card" style={{ padding: '24px', display: 'flex', alignItems: 'center', gap: '20px', position: 'relative', overflow: 'hidden' }}>
+          <div className="no-print" style={{ position: 'absolute', top: '-10px', right: '-10px', width: '80px', height: '80px', background: 'radial-gradient(circle, var(--color-success-glow) 0%, transparent 70%)' }}></div>
+          <div className="print-stat-icon" style={{ background: 'rgba(5, 150, 105, 0.1)', padding: '16px', borderRadius: '12px', color: 'var(--color-success)' }}>
             <TrendingUp size={28} />
           </div>
           <div>
@@ -209,9 +245,9 @@ function Dashboard({ refreshTrigger, onDataChange }) {
         </div>
 
         {/* Expense Card */}
-        <div className="glass-panel" style={{ padding: '24px', display: 'flex', alignItems: 'center', gap: '20px', position: 'relative', overflow: 'hidden' }}>
-          <div style={{ position: 'absolute', top: '-10px', right: '-10px', width: '80px', height: '80px', background: 'radial-gradient(circle, var(--color-danger-glow) 0%, transparent 70%)' }}></div>
-          <div style={{ background: 'rgba(220, 38, 38, 0.1)', padding: '16px', borderRadius: '12px', color: 'var(--color-danger)' }}>
+        <div className="glass-panel print-stat-card" style={{ padding: '24px', display: 'flex', alignItems: 'center', gap: '20px', position: 'relative', overflow: 'hidden' }}>
+          <div className="no-print" style={{ position: 'absolute', top: '-10px', right: '-10px', width: '80px', height: '80px', background: 'radial-gradient(circle, var(--color-danger-glow) 0%, transparent 70%)' }}></div>
+          <div className="print-stat-icon" style={{ background: 'rgba(220, 38, 38, 0.1)', padding: '16px', borderRadius: '12px', color: 'var(--color-danger)' }}>
             <TrendingDown size={28} />
           </div>
           <div>
@@ -228,8 +264,9 @@ function Dashboard({ refreshTrigger, onDataChange }) {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap', gap: '10px' }}>
             <h4 style={{ fontSize: '1.05rem', fontWeight: 600, margin: 0 }}>월별 입출금 추이</h4>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>연도 선택:</span>
+              <span className="no-print" style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>연도 선택:</span>
               <select 
+                className="print-plain-select"
                 value={selectedYear} 
                 onChange={(e) => setSelectedYear(Number(e.target.value))}
                 style={{
@@ -251,7 +288,7 @@ function Dashboard({ refreshTrigger, onDataChange }) {
               </select>
             </div>
           </div>
-          <div style={{ width: '100%', height: '300px', flex: 1 }}>
+          <div className="print-chart-box" style={{ width: '100%', height: isPrinting ? '155px' : '300px', flex: isPrinting ? 'none' : 1 }}>
             {monthlyTrend.length > 0 ? (
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={monthlyTrend} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
@@ -272,9 +309,9 @@ function Dashboard({ refreshTrigger, onDataChange }) {
                     contentStyle={{ backgroundColor: '#FFFFFF', borderColor: '#E2E8F0', borderRadius: '8px', color: '#0F172A', boxShadow: '0 4px 12px rgba(0,0,0,0.08)' }}
                     formatter={(value) => [formatKRW(value), '']}
                   />
-                  <Legend verticalAlign="top" height={36} iconType="circle" />
-                  <Area name="입금" type="monotone" dataKey="income" stroke="#059669" strokeWidth={2} fillOpacity={1} fill="url(#incomeGlow)" />
-                  <Area name="출금" type="monotone" dataKey="expense" stroke="#DC2626" strokeWidth={2} fillOpacity={1} fill="url(#expenseGlow)" />
+                  <Legend verticalAlign="top" height={isPrinting ? 26 : 36} iconType="circle" />
+                  <Area name="입금" type="monotone" dataKey="income" stroke="#059669" strokeWidth={2} fillOpacity={1} fill="url(#incomeGlow)" isAnimationActive={!isPrinting} />
+                  <Area name="출금" type="monotone" dataKey="expense" stroke="#DC2626" strokeWidth={2} fillOpacity={1} fill="url(#expenseGlow)" isAnimationActive={!isPrinting} />
                 </AreaChart>
               </ResponsiveContainer>
             ) : (
@@ -288,21 +325,22 @@ function Dashboard({ refreshTrigger, onDataChange }) {
         {/* Category Stats Pie Chart */}
         <div className="glass-panel" style={{ padding: '24px', display: 'flex', flexDirection: 'column' }}>
           <h4 style={{ fontSize: '1.05rem', fontWeight: 600, marginBottom: '20px' }}>이번 달 지출 분류</h4>
-          <div style={{ width: '100%', height: '300px', flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+          <div className="print-pie-wrapper" style={{ width: '100%', height: isPrinting ? 'auto' : '300px', flex: isPrinting ? 'none' : 1, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
             {categoryStats.length > 0 ? (
               <>
-                <div style={{ height: '180px' }}>
+                <div className="print-pie-chart" style={{ height: isPrinting ? '105px' : '180px' }}>
                   <ResponsiveContainer width="100%" height="100%">
                     <PieChart>
                       <Pie
                         data={categoryStats}
                         cx="50%"
                         cy="50%"
-                        innerRadius={50}
-                        outerRadius={75}
+                        innerRadius={isPrinting ? 28 : 50}
+                        outerRadius={isPrinting ? 46 : 75}
                         paddingAngle={3}
                         dataKey="value"
                         nameKey="category"
+                        isAnimationActive={!isPrinting}
                       >
                         {categoryStats.map((entry, index) => (
                           <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
@@ -316,7 +354,7 @@ function Dashboard({ refreshTrigger, onDataChange }) {
                   </ResponsiveContainer>
                 </div>
                 {/* Legend list */}
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '10px', overflowY: 'auto', maxHeight: '100px', paddingRight: '4px' }}>
+                <div className="print-pie-legend" style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '10px', overflowY: 'auto', maxHeight: '100px', paddingRight: '4px' }}>
                   {categoryStats.map((item, idx) => (
                     <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.85rem' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
@@ -351,7 +389,7 @@ function Dashboard({ refreshTrigger, onDataChange }) {
                   <th>구분</th>
                   <th>카테고리</th>
                   <th>적요/비고</th>
-                  <th style={{ textAlign: 'center', width: '80px' }}>영수증</th>
+                  <th className="no-print" style={{ textAlign: 'center', width: '80px' }}>영수증</th>
                   <th style={{ textAlign: 'right' }}>금액</th>
                 </tr>
               </thead>
@@ -368,7 +406,7 @@ function Dashboard({ refreshTrigger, onDataChange }) {
                     <td data-label="적요/비고" style={{ color: tx.description ? 'var(--text-main)' : 'var(--text-muted)', fontSize: '0.9rem' }}>
                       {tx.description || '-'}
                     </td>
-                    <td data-label="영수증" style={{ textAlign: 'center' }}>
+                    <td className="no-print" data-label="영수증" style={{ textAlign: 'center' }}>
                       {tx.receipt_image ? (
                         <button 
                           onClick={() => setViewingReceiptUrl(tx.receipt_image)}

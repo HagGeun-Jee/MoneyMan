@@ -227,11 +227,29 @@ function TransactionList({ refreshTrigger, onDataChange }) {
 
   const totalIn = transactions.filter(t => t.type === 'IN').reduce((s, t) => s + Number(t.amount), 0);
   const totalOut = transactions.filter(t => t.type === 'OUT').reduce((s, t) => s + Number(t.amount), 0);
+  const netAmount = totalIn - totalOut;
+  const typeFilterLabel = typeFilter === 'ALL' ? '전체' : typeFilter === 'IN' ? '입금' : '출금';
+  const printDateStr = new Date().toLocaleDateString('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit' });
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '30px' }}>
-      {/* Header */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '15px' }}>
+      {/* Print Only Report Header */}
+      <div className="print-only-flex print-report-header">
+        <div>
+          <div className="print-report-subtitle">MoneyMan · 빌라 관리비 관리</div>
+          <h2 className="print-report-title">입출금 거래 내역서</h2>
+        </div>
+        <div className="print-report-meta">
+          <div><strong>조회 기간:</strong> {startDate || '전체'} ~ {endDate || '전체'} ({typeFilterLabel})</div>
+          <div>
+            {searchQuery ? <><strong>검색어:</strong> {searchQuery} · </> : null}
+            <strong>총 {transactions.length}건</strong> · 출력일 {printDateStr}
+          </div>
+        </div>
+      </div>
+
+      {/* Screen Header */}
+      <div className="no-print" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '15px' }}>
         <div>
           <h2 style={{ fontSize: '1.8rem', fontWeight: 700 }}>입출금 내역</h2>
           <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginTop: '4px' }}>통장의 모든 입금과 출금 세부 내역을 기록하고 조회합니다.</p>
@@ -288,14 +306,20 @@ function TransactionList({ refreshTrigger, onDataChange }) {
 
       {/* 입금/출금 합계 */}
       {!loading && (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '15px' }}>
-          <div className="glass-panel" style={{ padding: '16px 20px' }}>
+        <div className="tx-summary-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '15px' }}>
+          <div className="glass-panel print-stat-card" style={{ padding: '16px 20px' }}>
             <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: '6px' }}>입금 합계</div>
             <div style={{ fontSize: '1.3rem', fontWeight: 700, color: '#059669' }}>+{formatKRW(totalIn).replace('₩', '')}원</div>
           </div>
-          <div className="glass-panel" style={{ padding: '16px 20px' }}>
+          <div className="glass-panel print-stat-card" style={{ padding: '16px 20px' }}>
             <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: '6px' }}>출금 합계</div>
             <div style={{ fontSize: '1.3rem', fontWeight: 700, color: '#DC2626' }}>-{formatKRW(totalOut).replace('₩', '')}원</div>
+          </div>
+          <div className="glass-panel print-stat-card print-only-block" style={{ padding: '16px 20px' }}>
+            <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: '6px' }}>차액 (입금 - 출금)</div>
+            <div style={{ fontSize: '1.3rem', fontWeight: 700, color: netAmount >= 0 ? '#0F172A' : '#DC2626' }}>
+              {netAmount >= 0 ? '+' : '-'}{formatKRW(Math.abs(netAmount)).replace('₩', '')}원
+            </div>
           </div>
         </div>
       )}
@@ -313,7 +337,7 @@ function TransactionList({ refreshTrigger, onDataChange }) {
                   <th>구분</th>
                   <th>카테고리</th>
                   <th>적요/비고</th>
-                  <th style={{ textAlign: 'center', width: '80px' }}>영수증</th>
+                  <th className="no-print" style={{ textAlign: 'center', width: '80px' }}>영수증</th>
                   <th style={{ textAlign: 'right' }}>금액</th>
                   <th className="no-print" style={{ textAlign: 'center', width: '80px' }}>관리</th>
                 </tr>
@@ -331,7 +355,7 @@ function TransactionList({ refreshTrigger, onDataChange }) {
                     <td data-label="적요/비고" style={{ color: tx.description ? 'var(--text-main)' : 'var(--text-muted)', fontSize: '0.9rem' }}>
                       {tx.description || '-'}
                     </td>
-                    <td data-label="영수증" style={{ textAlign: 'center' }}>
+                    <td className="no-print" data-label="영수증" style={{ textAlign: 'center' }}>
                       {tx.receipt_image ? (
                         <button 
                           onClick={() => setViewingReceiptUrl(tx.receipt_image)}
@@ -370,6 +394,16 @@ function TransactionList({ refreshTrigger, onDataChange }) {
                   </tr>
                 ))}
               </tbody>
+              <tfoot className="print-only-tfoot">
+                <tr>
+                  <td colSpan={4} style={{ textAlign: 'right', fontWeight: 700 }}>
+                    조회 합계 ({transactions.length}건)
+                  </td>
+                  <td style={{ textAlign: 'right', fontWeight: 700, color: netAmount >= 0 ? '#059669' : '#DC2626' }}>
+                    {netAmount >= 0 ? '+' : '-'}{formatKRW(Math.abs(netAmount)).replace('₩', '')}원
+                  </td>
+                </tr>
+              </tfoot>
             </table>
           </div>
         ) : (

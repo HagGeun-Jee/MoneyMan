@@ -454,15 +454,285 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
   border: 1px solid #FECACA;
 }
 
+
+/* ===== 인쇄 전용 유틸리티 ===== */
+.print-only-flex,
+.print-only-block,
+.print-only-tfoot {
+  display: none !important;
+}
+
 /* ===== A4 인쇄(PDF 저장) 스타일 ===== */
 @media print {
-  @page { size: A4 portrait; margin: 12mm; }
-  html, body { background: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .no-print, .sidebar, .mobile-top-header, .mobile-bottom-nav, .mobile-only, .desktop-only { display: none !important; }
-  .app-container { display: block !important; }
-  .main-content { margin: 0 !important; padding: 0 !important; width: 100% !important; max-width: none !important; height: auto !important; overflow: visible !important; }
-  .glass-panel { box-shadow: none !important; backdrop-filter: none !important; break-inside: avoid; }
-  table { width: 100% !important; font-size: 11px; }
-  tr { break-inside: avoid; }
-  thead { display: table-header-group; }
+  @page {
+    size: A4 landscape;
+    margin: 0;
+  }
+
+  html, body {
+    background: #FFFFFF !important;
+    background-image: none !important;
+    color: #0F172A !important;
+    font-size: 10px !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .no-print,
+  .sidebar,
+  .mobile-top-header,
+  .mobile-bottom-nav,
+  .mobile-only,
+  .desktop-only {
+    display: none !important;
+  }
+
+  .print-only-flex {
+    display: flex !important;
+  }
+  .print-only-block {
+    display: block !important;
+  }
+  .print-only-tfoot {
+    display: table-footer-group !important;
+  }
+
+  .app-container {
+    display: block !important;
+    min-height: auto !important;
+  }
+
+  .main-content {
+    margin: 0 !important;
+    padding: 8mm 10mm !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  .main-content > div {
+    gap: 7px !important;
+  }
+
+  /* 보고서 상단 헤더 */
+  .print-report-header {
+    justify-content: space-between;
+    align-items: flex-end;
+    padding-bottom: 5px;
+    border-bottom: 2px solid #1E293B;
+  }
+  .print-report-subtitle {
+    font-size: 9.5px;
+    font-weight: 600;
+    color: #4F46E5;
+    letter-spacing: 0.2px;
+    margin-bottom: 2px;
+  }
+  .print-report-title {
+    font-size: 17px !important;
+    font-weight: 700 !important;
+    color: #0F172A !important;
+    margin: 0 !important;
+    line-height: 1.2;
+  }
+  .print-report-meta {
+    text-align: right;
+    font-size: 9.5px;
+    color: #475569;
+    line-height: 1.45;
+  }
+
+  /* 패널 및 카드 */
+  .glass-panel {
+    background: #FFFFFF !important;
+    border: 1px solid #CBD5E1 !important;
+    border-radius: 8px !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    padding: 8px 12px !important;
+    break-inside: avoid;
+  }
+  .main-content .glass-panel:has(.premium-table) {
+    break-inside: auto;
+  }
+
+  .main-content h3 {
+    font-size: 12.5px !important;
+    margin-top: 1px !important;
+  }
+  .main-content h4 {
+    font-size: 10.5px !important;
+    margin-bottom: 5px !important;
+    color: #1E293B !important;
+  }
+
+  /* 요약 KPI 카드 */
+  .dashboard-stats-grid,
+  .tx-summary-grid {
+    display: grid !important;
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 8px !important;
+  }
+  .print-stat-card {
+    padding: 7px 11px !important;
+    gap: 9px !important;
+  }
+  .print-stat-icon {
+    padding: 8px !important;
+    border-radius: 8px !important;
+  }
+  .print-stat-icon svg {
+    width: 18px !important;
+    height: 18px !important;
+  }
+
+  /* 대시보드 차트 영역 */
+  .dashboard-charts-grid {
+    display: grid !important;
+    grid-template-columns: 3fr 2fr !important;
+    gap: 10px !important;
+    min-height: 0 !important;
+    align-items: stretch !important;
+  }
+  .dashboard-charts-grid > .glass-panel {
+    overflow: hidden !important;
+  }
+  .print-chart-box {
+    flex: none !important;
+    height: 155px !important;
+    overflow: hidden !important;
+  }
+  .print-pie-wrapper {
+    flex: none !important;
+    height: auto !important;
+    gap: 3px;
+  }
+  .print-pie-chart {
+    height: 105px !important;
+    overflow: hidden !important;
+  }
+  .print-pie-legend {
+    max-height: none !important;
+    overflow: visible !important;
+    gap: 3px !important;
+    margin-top: 4px !important;
+    padding-right: 0 !important;
+  }
+  .print-pie-legend > div {
+    font-size: 9.5px !important;
+  }
+  .print-plain-select {
+    border: none !important;
+    background: transparent !important;
+    padding: 0 !important;
+    font-size: 10.5px !important;
+    font-weight: 600 !important;
+    color: #334155 !important;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+
+  /* 표(테이블) 보고서 스타일 */
+  .responsive-table {
+    display: table !important;
+    width: 100% !important;
+    border-collapse: collapse !important;
+  }
+  .responsive-table thead {
+    display: table-header-group !important;
+  }
+  .responsive-table tbody {
+    display: table-row-group !important;
+    width: auto !important;
+  }
+  .responsive-table tr {
+    display: table-row !important;
+    width: auto !important;
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .responsive-table tbody tr:nth-child(even) {
+    background-color: #F8FAFC !important;
+  }
+  .responsive-table th,
+  .responsive-table td {
+    display: table-cell !important;
+    width: auto !important;
+    border-left: none !important;
+    border-right: none !important;
+    vertical-align: middle !important;
+    font-variant-numeric: tabular-nums;
+  }
+  .responsive-table th {
+    background: #F1F5F9 !important;
+    color: #334155 !important;
+    font-weight: 700 !important;
+    font-size: 9.5px !important;
+    padding: 4.5px 8px !important;
+    border-top: 1px solid #CBD5E1 !important;
+    border-bottom: 1.5px solid #475569 !important;
+    text-align: left !important;
+  }
+  .responsive-table td {
+    padding: 3.5px 8px !important;
+    font-size: 9.5px !important;
+    line-height: 1.25 !important;
+    border-top: none !important;
+    border-bottom: 1px solid #E2E8F0 !important;
+    text-align: left !important;
+  }
+  /* 열별 정렬 및 고정 폭 통일 (일자/구분 가운데, 카테고리/적요 왼쪽, 금액 오른쪽) */
+  .responsive-table thead th:nth-child(1),
+  .responsive-table tbody td:nth-child(1) {
+    text-align: center !important;
+    width: 90px !important;
+    white-space: nowrap;
+  }
+  .responsive-table thead th:nth-child(2),
+  .responsive-table tbody td:nth-child(2) {
+    text-align: center !important;
+    width: 64px !important;
+    white-space: nowrap;
+  }
+  .responsive-table thead th:nth-child(3),
+  .responsive-table tbody td:nth-child(3) {
+    text-align: left !important;
+    width: 120px !important;
+    white-space: nowrap;
+  }
+  .responsive-table thead th:nth-child(4),
+  .responsive-table tbody td:nth-child(4) {
+    text-align: left !important;
+  }
+  .responsive-table thead th:nth-child(6),
+  .responsive-table tbody td:nth-child(6) {
+    text-align: right !important;
+    width: 120px !important;
+    white-space: nowrap;
+  }
+  .responsive-table tfoot td {
+    background: #F1F5F9 !important;
+    border-top: 1.5px solid #475569 !important;
+    border-bottom: 1px solid #CBD5E1 !important;
+    padding: 6px 10px !important;
+    font-size: 10.5px !important;
+    text-align: right !important;
+    white-space: nowrap;
+  }
+  .responsive-table td::before {
+    content: none !important;
+    display: none !important;
+  }
+  .premium-table .badge {
+    padding: 1px 6px !important;
+    font-size: 9.5px !important;
+  }
 }
